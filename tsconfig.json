@@ -37,6 +37,8 @@
   ],
   "exclude": [
     "node_modules",
-    "legacy"
+    "legacy",
+    "e2e",
+    "playwright.config.ts"
   ]
 }

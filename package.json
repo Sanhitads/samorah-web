@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:unit": "vitest run --project unit",
     "test:integration": "node scripts/require-local-db.mjs && vitest run --project integration",
+    "test:e2e": "playwright test",
     "send-emails": "node scripts/send-emails.mjs",
     "dispatch": "node scripts/dispatch.mjs",
     "verify:catalogue": "node scripts/verify-catalogue.mjs",
@@ -47,6 +48,7 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4.0.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
