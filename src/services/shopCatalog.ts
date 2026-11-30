@@ -23,13 +23,15 @@ export async function getShopCatalog(): Promise<{
   }
 
   // Config gradient + edition per air hour — used to enrich DB air products (which have no photo yet)
-  // and to set the "VOL. I.n" edition on their cards. Also the source for air volumes not yet in the DB.
+  // and to set the edition on their cards. Also the source for air volumes not yet in the DB.
+  // On the shop grid, Room/Linen cards keep their "VOL. I.n" numbering but carry an "AIR · " prefix
+  // ("AIR · VOL. I.4") so Air volumes read distinctly from the candle "VOL. I.1" cards.
   const airGradient = new Map<string, string>();
   for (const volume of getAirVolumes()) {
     for (const group of volume.groups) {
       for (const h of group.hours) {
         airGradient.set(h.productSlug, h.gradient);
-        editions.set(h.productSlug, { edition: airEditionLabel(volume, airDbPosition.get(h.productSlug), h.productSlug), chapterLabel: `The Hours · ${volume.title}` });
+        editions.set(h.productSlug, { edition: `AIR · ${airEditionLabel(volume, airDbPosition.get(h.productSlug), h.productSlug)}`, chapterLabel: `The Hours · ${volume.title}` });
       }
     }
   }

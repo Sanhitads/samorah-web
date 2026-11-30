@@ -18,7 +18,7 @@ export interface PurchaseProduct {
   slug: string;
   name: string;
   chapterName: string | null; // chapter label ("Vol. I — Dessert Chapter")
-  edition?: string; // "NO. I.1" / "VOL. I.1"
+  edition?: string; // "NO. 1" — the scent number (the chapter line shows the volume)
   hour?: string; // Air only — "09:20"
   productType?: string; // "Room Spray" | "Linen Spray"
   vessels: string[];

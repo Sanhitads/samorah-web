@@ -121,10 +121,11 @@ export default async function ProductRoute({
   };
   const p = buildProductPage(raw);
 
-  // Samorah numbering — from the shared edition map, so the PDP, cart, and
-  // composition all show identical "VOL. I.1" editions.
+  // Samorah numbering — from the shared edition map. The chapter line (VOL. I — DESSERT CHAPTER)
+  // sits right above, so the hero's edition line shows the scent number alone ("NO. 1"); the related
+  // cards below keep the compact "VOL. I.1" card label.
   const editions = await getEditionMap();
-  p.edition = editions.get(p.slug)?.edition ?? p.edition;
+  p.edition = editions.get(p.slug)?.editionNumber ?? p.edition;
 
   // "Continue the Chapter" — SAME chapter only (Decision 25), excluding this
   // product; forcing fragrance_family null makes the rule match by collection.
@@ -132,9 +133,9 @@ export default async function ProductRoute({
     { id: raw.id, fragrance_family: null, collection_id: raw.collection_id },
     4,
   )) as unknown as RelatedProductInput[];
-  // Number the "Continue the Chapter" cards with the same shared edition map as everything else.
+  // "Continue the Chapter" cards sit under the chapter heading, so they show the scent number alone.
   for (const r of related) {
-    r.edition = editions.get(r.slug)?.edition ?? r.edition ?? null;
+    r.edition = editions.get(r.slug)?.editionNumber ?? r.edition ?? null;
     // Collection-type label (Core / Limited …) lives in pdp_content — same source as the hero.
     const raw = r as unknown as { pdp_content?: { collectionType?: string | null } | null };
     r.collectionType = raw.pdp_content?.collectionType || r.collectionType || null;

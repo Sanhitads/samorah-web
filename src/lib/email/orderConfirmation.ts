@@ -6,6 +6,7 @@
 import { COMMERCE } from "@/config/commerce";
 import { productionUrl } from "@/config/site";
 import { signOrderToken } from "@/lib/orderToken";
+import { scentNumberLabel } from "@/lib/edition";
 import {
   C,
   emailLayout,
@@ -56,7 +57,7 @@ const variantText = (it: EmailItem) =>
   it.vessel ? [cap(it.vessel), it.size].filter(Boolean).join(" • ") : it.variant_name ?? "";
 
 function itemRow(it: EmailItem): string {
-  const meta = [it.volume_label?.toUpperCase(), it.collection_name, it.edition_label].filter(Boolean).join(" &nbsp;·&nbsp; ");
+  const meta = [it.volume_label?.toUpperCase(), it.collection_name, scentNumberLabel(it.edition_label)].filter(Boolean).join(" &nbsp;·&nbsp; ");
   return `<tr>
     <td style="padding:10px 0;border-bottom:1px solid ${C.hair};">
       ${meta ? `<div style="font:400 10px/1.4 ${sans};letter-spacing:1px;color:${C.smoke};text-transform:uppercase;">${meta}</div>` : ""}
@@ -129,7 +130,7 @@ export function buildOrderConfirmationEmail(order: EmailOrder): { subject: strin
 
   // Plain-text alternative (multipart) — improves spam scores + accessibility.
   const itemText = (it: EmailItem) => {
-    const meta = [it.volume_label?.toUpperCase(), it.collection_name, it.edition_label].filter(Boolean).join(" · ");
+    const meta = [it.volume_label?.toUpperCase(), it.collection_name, scentNumberLabel(it.edition_label)].filter(Boolean).join(" · ");
     const v = variantText(it);
     return `${meta ? `${meta}\n` : ""}${it.product_name}${v ? ` — ${v}` : ""}   ${money0(it.line_total)}`;
   };

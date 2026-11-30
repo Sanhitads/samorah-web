@@ -19,6 +19,7 @@ import { formatPrice, effectivePrice, formatINR, fromVariantPrice, type Priceabl
 import { primaryImage, productBadge, type ImageLike } from "@/lib/product";
 import { chapterTitle } from "@/lib/collection";
 import { buildCustomSection } from "@/lib/productEditorial";
+import { editionNumber } from "@/lib/edition";
 import type { CustomSection } from "@/config/theHours";
 import {
   imageMedia,
@@ -238,7 +239,7 @@ export interface ChapterProductView {
   slug: string;
   name: string;
   tagline: string | null;
-  /** Samorah chapter numbering — "VOL. I.1" — part of the brand identity. */
+  /** Samorah chapter numbering — "NO. 1" on the chapter page (the volume is the page context). */
   edition: string;
   /** "Core Collection" | "Limited Collection" | … */
   collectionType: string;
@@ -364,14 +365,6 @@ export function toProjection(p: ChapterProductInput): ProductCommerceProjection 
       productBadge({ is_hero: p.is_hero, is_featured: p.is_featured, is_bestseller: (p as { is_bestseller?: boolean | null }).is_bestseller, price: p.price, sale_price: p.sale_price }) ??
       undefined,
   };
-}
-
-/** Samorah numbering — "Vol. I" + position → "No. I.1" (the roman + index).
- *  The "No. I.1" form is the product's identity across PDP, cart, composition,
- *  and future order/packing/gift documents. */
-export function editionLabel(volume: string | null, n: number): string {
-  const roman = volume ? volume.replace(/vol\.?\s*/i, "").trim().toUpperCase() : "";
-  return roman ? `NO. ${roman}.${n}` : `NO. ${n}`;
 }
 
 function toProductView(p: ChapterProductInput, edition: string): ChapterProductView {
@@ -600,8 +593,10 @@ export function buildChapterPage(
     const pos = Number(p.chapter_position);
     return Number.isFinite(pos) && pos > 0 ? pos : fallback;
   };
-  const featuredProduct = heroProduct ? toProductView(heroProduct, editionLabel(chapter.volume, num(heroProduct, 1))) : null;
-  const supportingViews = supporting.map((p, i) => toProductView(p, editionLabel(chapter.volume, num(p, i + 2))));
+  // On the chapter page the volume is already the page context (VOL. IV — NATURE CHAPTER), so each card
+  // shows the scent number alone ("NO. 1"). The compact "VOL. I.1" card label is used only on /shop.
+  const featuredProduct = heroProduct ? toProductView(heroProduct, editionNumber(num(heroProduct, 1))) : null;
+  const supportingViews = supporting.map((p, i) => toProductView(p, editionNumber(num(p, i + 2))));
 
   const featured: ChapterFeaturedSettings = {
     eyebrow: L.signatureEyebrow || "The signature of this chapter",

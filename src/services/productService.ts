@@ -145,7 +145,7 @@ export async function getCandleSiblings(collectionId: string, excludeProductId: 
       .filter((p: any) => !AIR_PRODUCT_TYPES.includes(p.product_type))
       .slice(0, 4)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .map((p: any) => ({ ...p, edition: editions.get(p.slug)?.edition ?? null, collectionType: p.pdp_content?.collectionType || null }));
+      .map((p: any) => ({ ...p, edition: editions.get(p.slug)?.editionNumber ?? null, collectionType: p.pdp_content?.collectionType || null }));
   } catch {
     return [];
   }

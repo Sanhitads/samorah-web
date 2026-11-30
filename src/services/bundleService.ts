@@ -59,7 +59,8 @@ export async function getBundleCandles(): Promise<BundleCandle[]> {
         name: p.name,
         tagline: p.tagline,
         chapter: toChapter(p.collection),
-        edition: editions.get(p.slug)?.edition ?? "",
+        // The card shows the chapter label (Vol. I — Dessert Chapter) above, so the number stands alone.
+        edition: editions.get(p.slug)?.editionNumber ?? "",
         image: { url: img?.url ?? GRADIENT, alt: img?.alt_text ?? p.name },
         vessels: options,
       };

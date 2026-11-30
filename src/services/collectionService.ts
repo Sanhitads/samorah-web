@@ -1,8 +1,9 @@
 import { createPublicClient } from "@/lib/supabase/public";
-import { editionLabel } from "@/lib/chapterPage";
+import { editionCompact, editionNumber } from "@/lib/edition";
 
 export interface ProductEdition {
-  edition: string; // "VOL. I.1"
+  edition: string; // the compact card label — "VOL. I.1" (shop grid, chapter/related cards)
+  editionNumber?: string; // the scent number alone — "NO. 1" (PDP hero, bundle card: the chapter line is adjacent)
   chapterLabel: string; // "Vol. I — Dessert Chapter"
 }
 
@@ -40,7 +41,7 @@ export async function getEditionMap(): Promise<Map<string, ProductEdition>> {
     ordered.forEach((p, i) => {
       const pos = Number(p.chapter_position);
       const n = Number.isFinite(pos) && pos > 0 ? pos : i + 1;
-      map.set(p.slug, { edition: editionLabel(c.volume, n), chapterLabel });
+      map.set(p.slug, { edition: editionCompact(c.volume, n), editionNumber: editionNumber(n), chapterLabel });
     });
   }
   return map;

@@ -85,7 +85,7 @@ export interface BundleCandle {
   name: string;
   tagline: string | null;
   chapter: BundleChapter | null;
-  /** Samorah numbering — "VOL. I.1" — from the shared edition map. */
+  /** Samorah numbering — "NO. 1" (the chapter label shows the volume above it on the card). */
   edition: string;
   image: { url: string; alt: string };
   /** 100g options keyed by vessel — a candle appears for a vessel it offers. */

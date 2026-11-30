@@ -139,7 +139,7 @@ export interface RelatedProductInput extends Priceable {
   is_featured?: boolean | null;
   product_images?: ImageLike[] | null;
   variants?: VariantPriceable[] | null; // for the "From" price = lowest active variant (100g)
-  edition?: string | null; // "NO. I.2" — the shared chapter numbering, shown on the card
+  edition?: string | null; // "VOL. I.2" — the compact chapter numbering, shown on the card
   collectionType?: string | null; // "Core Collection" — the card's meta line
 }
 
@@ -217,7 +217,7 @@ export interface CandlePdpContent {
   hideThemeMoodTop?: boolean; // hide it beside the hero chapter eyebrow
   hideThemeMoodTheme?: boolean; // hide it beside the Theme card
   collectionType?: string; // hero meta — "Core Collection" | "Limited Collection" | "Seasonal Collection" | "Archive"
-  edition?: string; // hero edition override — "NO. I.1" (else the shared chapter numbering)
+  edition?: string; // hero edition override — "NO. 1" (else the shared chapter numbering)
   burnTimes?: Record<string, string>; // size label -> burn time, e.g. { "100g": "~25 hours" }
   lifestyleMoments?: string[]; // the tag row under Living With It (else derived from the text)
   craft?: CraftItem[]; // "Made by hand" tiles — Hand Poured / Wax / Wick / Vessel (else the house set)

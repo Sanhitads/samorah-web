@@ -163,7 +163,7 @@ type Core = {
   cMoodCard1Label: string; cMoodCard1Value: string; cMoodCard1Hidden: boolean; // custom character card near Theme
   cMoodCard2Label: string; cMoodCard2Value: string; cMoodCard2Hidden: boolean;
   cThemeMood: string; cThemeMoodHideTop: boolean; cThemeMoodHideTheme: boolean; // mood within theme (eyebrow + Theme card)
-  cEdition: string; // hero edition override "NO. I.1"
+  cEdition: string; // hero edition override "NO. 1"
   cCollectionType: string; // "Core Collection" | "Limited Collection" | "Seasonal Collection" | "Archive"
   cBurnTimes: Record<string, string>; // size label -> burn time
   cLifestyleMoments: string; // one moment per line (else derived)
@@ -251,11 +251,9 @@ const HOUSE_ARTIST = {
   ].join("\n"),
   quote: "Every colour begins with a feeling.",
 };
-// Edition label from a volume + position — mirrors editionLabel() so the preview matches the live page.
-const editionOf = (volume: string | null | undefined, n: number) => {
-  const roman = volume ? volume.replace(/vol\.?\s*/i, "").trim().toUpperCase() : "";
-  return roman ? `NO. ${roman}.${n}` : `NO. ${n}`;
-};
+// The hero edition line is the scent number alone ("NO. 1") — the volume shows on the chapter line
+// above it (VOL. I — DESSERT CHAPTER). Mirrors the live PDP hero so the preview matches.
+const editionOf = (n: number) => `NO. ${n}`;
 
 // The house Details-accordion rows, so the editor can load them for editing (blank = the storefront
 // keeps its own dynamic rows). Wax/Wick reflect the product where the admin has filled them.
@@ -561,7 +559,7 @@ export function ProductEditor({ productId, collections, categories, allProducts 
       product_images: [...images].sort((a, b) => a.sortOrder - b.sortOrder).map((im) => ({ url: im.url, alt_text: im.altText, is_primary: im.isPrimary, sort_order: im.sortOrder, focal: im.focal, variant_id: im.variantId })),
       fragrance_notes: notes.map((n) => ({ layer: n.layer, note: n.note, sort_order: n.sortOrder })),
       pdp_content: assembleCandleContent(core),
-      __edition: core.cEdition.trim() || editionOf(col?.volume, Number(core.chapterPosition) || 1),
+      __edition: core.cEdition.trim() || editionOf(Number(core.chapterPosition) || 1),
       __related: candleSiblings,
     };
   }, [core, variants, notes, images, collections, productId, candleSiblings]);
@@ -1190,7 +1188,7 @@ export function ProductEditor({ productId, collections, categories, allProducts 
 
             <p className="om-field__hint" style={{ margin: "12px 0 6px", fontWeight: 600 }}>Hero — edition, collection &amp; burn time</p>
             <div className="cfg-grid" data-anchor="pdp-top">
-              <label className="cfg-field"><span>Edition label <em className="om-field__hint">the NO. I.1 line</em></span><input value={core.cEdition} onChange={(e) => set({ cEdition: e.target.value })} placeholder={editionOf(collections.find((c) => c.id === core.collectionId)?.volume, Number(core.chapterPosition) || 1)} /></label>
+              <label className="cfg-field"><span>Edition label <em className="om-field__hint">the NO. 1 line</em></span><input value={core.cEdition} onChange={(e) => set({ cEdition: e.target.value })} placeholder={editionOf(Number(core.chapterPosition) || 1)} /></label>
               <label className="cfg-field"><span>Collection type <em className="om-field__hint">the meta line</em></span>
                 <select value={core.cCollectionType} onChange={(e) => set({ cCollectionType: e.target.value })}>
                   <option value="">Core Collection (default)</option>
@@ -1198,7 +1196,7 @@ export function ProductEditor({ productId, collections, categories, allProducts 
                 </select>
               </label>
             </div>
-            <p className="om-field__hint" style={{ margin: "0 0 8px" }}>The volume (the “I” in NO. I.1) comes from the chapter — edit it in <b>Collections</b>. A Seasonal or Archive edition is set here; archiving the chapter itself is done in Collections (set it inactive).</p>
+            <p className="om-field__hint" style={{ margin: "0 0 8px" }}>The volume (VOL. I, shown on the chapter line and the shop card as <b>VOL. I.1</b>) comes from the chapter — edit it in <b>Collections</b>. This field is just the scent number on the product page (NO. 1, NO. 2 …). A Seasonal or Archive edition is set here; archiving the chapter itself is done in Collections (set it inactive).</p>
             {sizeLabels.length ? (
               <>
                 <p className="om-field__hint" style={{ margin: "6px 0 6px", fontWeight: 600 }}>Burn time per size <em className="om-field__hint">— updates as the size is chosen on the PDP</em></p>
@@ -1225,7 +1223,7 @@ export function ProductEditor({ productId, collections, categories, allProducts 
                   <option value="custom">Custom…</option>
                 </select>
               </label>
-              <label className="cfg-field"><span>Numbering / accent colour <em className="om-field__hint">the NO. I.2 colour on the related cards</em></span><input type="color" value={core.cCustomAccent || "#c9a96e"} onChange={(e) => set({ cCustomAccent: e.target.value })} /></label>
+              <label className="cfg-field"><span>Numbering / accent colour <em className="om-field__hint">the VOL. I.2 colour on the related cards</em></span><input type="color" value={core.cCustomAccent || "#c9a96e"} onChange={(e) => set({ cCustomAccent: e.target.value })} /></label>
             </div>
             {core.cPalette === "custom" ? (
               <div className="cfg-grid" data-anchor="story">

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getOrderByNumber } from "@/services/orderService";
 import { verifyOrderToken } from "@/lib/orderToken";
+import { scentNumberLabel } from "@/lib/edition";
 
 /**
  * Order confirmation ("Thank-You") — `/order/[orderNumber]?t=<token>`. Reads the
@@ -57,7 +58,7 @@ function ItemBody({ it }: { it: OrderItem }) {
     <span className="oc-item__body">
       {it.volume_label ? <span className="oc-item__volume">{it.volume_label.toUpperCase()}</span> : null}
       {it.collection_name ? <span className="oc-item__chapter">{it.collection_name}</span> : null}
-      {it.edition_label ? <span className="oc-item__edition">{it.edition_label}</span> : null}
+      {it.edition_label ? <span className="oc-item__edition">{scentNumberLabel(it.edition_label)}</span> : null}
       <span className="oc-item__name">{it.product_name}</span>
       {variantText(it) ? <span className="oc-item__variant">{variantText(it)}</span> : null}
     </span>

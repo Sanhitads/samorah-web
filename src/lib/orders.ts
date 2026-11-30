@@ -28,7 +28,7 @@ export interface OrderLineSnapshot extends LineBreakdown {
   variant?: string; // "Glass · 100g"
   vessel?: string;
   size?: string;
-  edition?: string; // "NO. I.1" / "VOL. I.1"
+  edition?: string; // "NO. 1" — the scent number snapshotted for the order (volume captured separately)
   chapter?: string;
   hour?: string; // Air — "09:20"
   imageRef?: string;

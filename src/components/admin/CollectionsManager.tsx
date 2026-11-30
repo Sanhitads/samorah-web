@@ -414,7 +414,7 @@ function CollectionEditor({ id, onClose, onSaved }: { id: string; onClose: () =>
                 <option value="custom">Custom…</option>
               </select>
             </label>
-            <label className="cfg-field"><span>Numbering / accent colour <em className="om-field__hint">the NO. I.2 colour</em></span><input type="color" value={c.chAccent || "#c9a96e"} onChange={(e) => set({ chAccent: e.target.value })} /></label>
+            <label className="cfg-field"><span>Numbering / accent colour <em className="om-field__hint">the VOL. I.2 colour</em></span><input type="color" value={c.chAccent || "#c9a96e"} onChange={(e) => set({ chAccent: e.target.value })} /></label>
             <label className="cfg-field"><span>Hero gradient <em className="om-field__hint">behind the hero, else the cover</em></span>
               <select value={c.chGradient} onChange={(e) => set({ chGradient: e.target.value })}>
                 <option value="">Cover image</option>

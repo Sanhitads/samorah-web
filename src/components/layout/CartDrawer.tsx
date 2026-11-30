@@ -18,11 +18,13 @@ import { composeComposition } from "@/lib/bundle";
 import { buildCartSummary } from "@/lib/cart";
 import { useFreeShippingThreshold } from "@/components/commerce/ShippingConfigProvider";
 import { formatPaise } from "@/lib/money";
+import { scentNumberLabel } from "@/lib/edition";
 
 const NUM_WORD = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
 const countWord = (n: number) => NUM_WORD[n] ?? String(n);
 const capVessel = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s);
-const noEdition = (e?: string) => (e ? e.replace(/^(?:VOL|No)\.\s*/i, "NO. ") : e);
+/** The chapter line sits above the number here, so fold any persisted candle edition to "NO. 1". */
+const noEdition = (e?: string) => scentNumberLabel(e);
 
 /**
  * Editorial Cart Drawer (Phase 6 · Component 5).

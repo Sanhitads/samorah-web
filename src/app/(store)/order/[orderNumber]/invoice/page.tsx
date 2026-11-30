@@ -4,6 +4,7 @@ import { getOrderByNumber } from "@/services/orderService";
 import { verifyOrderToken } from "@/lib/orderToken";
 import { COMMERCE } from "@/config/commerce";
 import { PrintButton } from "@/components/order/PrintButton";
+import { scentNumberLabel } from "@/lib/edition";
 
 /**
  * Tax invoice — `/order/[orderNumber]/invoice?t=<token>`. A print-ready GST invoice
@@ -114,7 +115,7 @@ export default async function InvoicePage({
     <div className="inv__desc">
       {it.volume_label ? <span className="inv__desc-volume">{it.volume_label.toUpperCase()}</span> : null}
       {it.collection_name ? <span className="inv__desc-chapter">{it.collection_name}</span> : null}
-      {it.edition_label ? <span className="inv__desc-edition">{it.edition_label}</span> : null}
+      {it.edition_label ? <span className="inv__desc-edition">{scentNumberLabel(it.edition_label)}</span> : null}
       <span className="inv__desc-name">{it.product_name}</span>
       <span className="inv__desc-variant">{it.vessel ? [cap(it.vessel), it.size].filter(Boolean).join(" • ") : it.variant_name}</span>
     </div>

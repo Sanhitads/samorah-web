@@ -23,6 +23,7 @@ import { trackBeginCheckout, trackAddPaymentInfo, trackApplyCoupon, trackCouponR
 import { useWishlistStore } from "@/store/useWishlistStore";
 import type { AnalyticsItem } from "@/lib/analytics/types";
 import { StateSelect } from "./StateSelect";
+import { scentNumberLabel } from "@/lib/edition";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`; // rupee line inputs
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s);
@@ -30,8 +31,8 @@ const variantLabel = (vessel: string, size: string) =>
   [vessel ? cap(vessel) : "", size].filter(Boolean).join(" • ") || "Standard";
 const NUM_WORD = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
 const countWord = (n: number) => NUM_WORD[n] ?? String(n);
-/** Normalise any persisted edition ("VOL. I.1" / "No. I.1") to the canonical "NO. I.1". */
-const noEdition = (e?: string) => (e ? e.replace(/^(?:VOL|No)\.\s*/i, "NO. ") : e);
+/** The chapter line sits above the number here, so fold any persisted candle edition to "NO. 1". */
+const noEdition = (e?: string) => scentNumberLabel(e);
 
 const ADDRESS_FIELDS: { name: keyof AddressForm; label: string; type?: string; half?: boolean; placeholder?: string }[] = [
   { name: "fullName", label: "Full name" },
