@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { getSiteSettings } from "@/services/siteSettingsService";
 import { ShippingConfigProvider } from "@/components/commerce/ShippingConfigProvider";
 import { getNavigation, getFooterMeta } from "@/services/navigationService";
+import { getSearchCatalogue } from "@/services/searchCatalogue";
 import { requireStaff } from "@/lib/auth/requireStaff";
 import { ClearPreviewLink } from "@/components/page/ClearPreviewLink";
 import { AccountSync } from "@/components/account/AccountSync";
@@ -46,7 +47,9 @@ export default async function StoreLayout({
   let preview = false;
   if (jar.get("nav_preview")) preview = (await requireStaff("editor")).ok;
   // nav depends on `preview`; footer + banner are independent — fetch all three together (was serial).
-  const [nav, footerMeta, banner] = await Promise.all([getNavigation({ preview }), getFooterMeta(), getPromoBanner()]);
+  // The search catalogue is the live, RLS-active product set for the Search Overlay; a fetch failure
+  // degrades to an empty search rather than 500-ing every storefront page.
+  const [nav, footerMeta, banner, searchCatalogue] = await Promise.all([getNavigation({ preview }), getFooterMeta(), getPromoBanner(), getSearchCatalogue().catch(() => [])]);
   const showBanner = banner.enabled && !!banner.message;
   // Top-bar offset the FLOATING header + hero sit below. Each visible bar is 38px: the announcement
   // bar (unless hidden in Settings) + the promo banner when shown. Injected explicitly so hiding the
@@ -66,7 +69,7 @@ export default async function StoreLayout({
       <AnnouncementBar announcement={settings.announcement} />
       <PromoBanner banner={banner} />
       <AccountSync />
-      <StoreChrome branches={nav.branches} />
+      <StoreChrome branches={nav.branches} searchCatalogue={searchCatalogue} />
       {children}
       <Footer sections={nav.footer} poetic={footerMeta.poetic} copyright={footerMeta.copyright} madeIn={footerMeta.madeIn} />
     </ShippingConfigProvider>

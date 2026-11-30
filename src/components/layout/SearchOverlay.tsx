@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search as SearchIcon, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOverlay } from "@/hooks/useOverlay";
-import { SEARCH_SUGGESTIONS, searchProducts } from "@/lib/search";
+import { SEARCH_SUGGESTIONS, searchProducts, type SearchCatalogueItem } from "@/lib/search";
 import { trackSearch, trackSelectItem, trackAutocompleteUsed } from "@/lib/analytics/events";
 import { logStorefrontSearch } from "@/lib/analytics/searchLog";
 
@@ -21,12 +22,14 @@ import { logStorefrontSearch } from "@/lib/analytics/searchLog";
 export interface SearchOverlayProps {
   open: boolean;
   onClose: () => void;
+  /** The live, RLS-active catalogue to search over (built server-side in the (store) layout). */
+  catalogue: SearchCatalogueItem[];
 }
 
 const EASE_OUT = [0, 0, 0.2, 1] as const;
 const EASE_LUXURY = [0.25, 0.1, 0.25, 1] as const;
 
-export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
+export function SearchOverlay({ open, onClose, catalogue }: SearchOverlayProps) {
   const reduceMotion = useReducedMotion();
   const ref = useOverlay(open, onClose);
   const [query, setQuery] = useState("");
@@ -36,7 +39,21 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     if (!open) setQuery("");
   }, [open]);
 
-  const results = useMemo(() => searchProducts(query), [query]);
+  // Close the overlay AFTER the route actually changes, not inside the result's onClick. Calling
+  // onClose() in the click handler tears down the <Link> mid-navigation (it unmounts before Next's
+  // router.push runs), which cancelled the nav and left the shopper on the page behind the overlay
+  // (the "clicking a result just shows home" bug). Watching the pathname closes it only once the
+  // product page has loaded.
+  const pathname = usePathname();
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== lastPath.current) {
+      lastPath.current = pathname;
+      onClose();
+    }
+  }, [pathname, onClose]);
+
+  const results = useMemo(() => searchProducts(query, catalogue), [query, catalogue]);
   const hasQuery = query.trim().length > 0;
 
   // Fire GA4 `search` + first-party search log once the query settles (review points 1, 4).
@@ -85,7 +102,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             <div className="search-overlay__input-row">
               <SearchIcon className="search-overlay__icon" size={20} strokeWidth={1.25} aria-hidden="true" />
               <input
-                type="search"
+                type="text"
                 className="search-overlay__input"
                 placeholder="Search fragrances, notes, moods…"
                 value={query}
@@ -142,10 +159,11 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                           key={r.slug}
                           href={`/shop/${r.slug}`}
                           className="search-result-item"
-                          onClick={() => { trackSelectItem("search_results", { item_id: r.slug, item_name: r.name, price: r.price, item_category: r.chapterName }); onClose(); }}
+                          onClick={() => trackSelectItem("search_results", { item_id: r.slug, item_name: r.name, price: r.price, item_category: r.chapterName })}
                         >
                           <span
-                            className={`search-result-item__img ${r.gradClass}`}
+                            className={`search-result-item__img ${r.image ? "" : r.gradClass}`}
+                            style={r.image ? { backgroundImage: `url(${r.image})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
                             aria-hidden="true"
                           />
                           <span className="search-result-item__body">

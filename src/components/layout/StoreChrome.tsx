@@ -14,6 +14,7 @@ import {
   useCartStore,
 } from "@/store/useCartStore";
 import type { NavBranch } from "@/services/navigationService";
+import type { SearchCatalogueItem } from "@/lib/search";
 
 /**
  * Client chrome coordinator (Phase 6).
@@ -22,7 +23,7 @@ import type { NavBranch } from "@/services/navigationService";
  * couple to each other. The cart badge count is read hydration-safely (the cart
  * store is persisted to localStorage).
  */
-export function StoreChrome({ branches }: { branches?: NavBranch[] }) {
+export function StoreChrome({ branches, searchCatalogue = [] }: { branches?: NavBranch[]; searchCatalogue?: SearchCatalogueItem[] }) {
   const menuOpen = useUIStore((s) => s.menuOpen);
   const openMenu = useUIStore((s) => s.openMenu);
   const closeMenu = useUIStore((s) => s.closeMenu);
@@ -55,7 +56,7 @@ export function StoreChrome({ branches }: { branches?: NavBranch[] }) {
         avatarUrl={avatarUrl}
       />
       <MegaMenu open={menuOpen} onClose={closeMenu} branches={branches} />
-      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <SearchOverlay open={searchOpen} onClose={closeSearch} catalogue={searchCatalogue} />
       <CartDrawer open={cartOpen} onClose={closeCart} />
     </>
   );
